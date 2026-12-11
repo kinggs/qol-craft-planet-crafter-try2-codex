@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <GameDir Condition="'$(GameDir)'==''">$(HOME)/.local/share/Steam/steamapps/common/The Planet Crafter</GameDir>
+    <Managed>$(GameDir)/Planet Crafter_Data/Managed</Managed>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <InformationalVersion>$(DisplayVersion)</InformationalVersion>
+    <Version>0.2.0</Version>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="$(Managed)/Assembly-CSharp.dll;$(Managed)/UnityEngine.dll;$(Managed)/UnityEngine.*Module.dll;$(Managed)/UnityEngine.UI.dll;$(Managed)/Unity.TextMeshPro.dll;$(Managed)/Unity.Netcode.Runtime.dll;$(Managed)/Unity.InputSystem.dll;$(Managed)/Unity.Collections.dll;$(Managed)/Unity.Mathematics.dll;$(GameDir)/BepInEx/core/BepInEx.dll;$(GameDir)/BepInEx/core/0Harmony.dll"><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>
