@@ -89,7 +89,38 @@ internal class PolicyTests
     {
         var result = Run(Bag(1, 5, Role.Excluded), Array.Empty<Bin>(), 2);
         result.Busy = 1;
-        Assert.That(result.ToString(), Does.Contain("busy: 1").And.Contain("low stock: Food x2"));
+        Assert.That(result.Summary(id => id), Is.EqualTo("Low: Food ×2 · Busy: 1"));
+    }
+    [Test]
+    public void ReportedShortfallFitsWithoutZeroCounts()
+    {
+        var result = new Outcome { Unmatched = 2 };
+        result.Low["Oxygen"] = 1;
+        Assert.That(Outcome.HudText(result.Summary(id => id)), Is.EqualTo("Low: Oxygen ×1 · No match: 2"));
+    }
+    [Test]
+    public void PartialFitUsesDisplayNameInLogAndHud()
+    {
+        var result = new Outcome { Deposited = 7 };
+        result.Full["Vegetable3Growable"] = 1;
+        string log = result.Summary(id => id == "Vegetable3Growable" ? "Haricots" : null);
+        Assert.That(log, Is.EqualTo("Deposited 7 · Full: Haricots ×1"));
+        Assert.That(Outcome.HudText(log), Is.EqualTo(log));
+        Assert.That(result.Summary(id => null), Does.Contain("Full: item ×1"));
+    }
+    [Test]
+    public void LongMixedSummaryKeepsCompleteClausesAndFullLog()
+    {
+        var result = new Outcome { Deposited = 1, Restocked = 3, Busy = 2 };
+        result.Full["Veg"] = 2;
+        string log = result.Summary(id => "Beans");
+        Assert.That(log, Does.EndWith("Restocked 3 · Busy: 2"));
+        Assert.That(Outcome.HudText(log), Is.EqualTo("Deposited 1 · Full: Beans ×2…"));
+    }
+    [Test]
+    public void EmptyResultIsReadable()
+    {
+        Assert.That(new Outcome().Summary(id => id), Is.EqualTo("Nothing to move"));
     }
     [Test]
     public void SaveRollsBackUnwrittenChangesAndIsolatesWorldAndBag()

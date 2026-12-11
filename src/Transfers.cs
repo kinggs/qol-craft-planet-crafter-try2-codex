@@ -120,6 +120,10 @@ internal static class Transfers
         finally { foreach (var inv in touched) { inv.RefreshDisplayerContent(); dirty(handler, inv.GetId(), 0, true); } }
         result.Busy = busy;
         if (clock != null) Plugin.Log.LogInfo($"Scan {all.Count} constructed, {bins.Count} eligible, {clock.Elapsed.TotalMilliseconds:F3} ms");
-        return result.ToString();
+        return result.Summary(id =>
+        {
+            var group = GroupsHandler.GetGroupViaId(id);
+            return group == null ? null : Readable.GetGroupName(group);
+        });
     }
 }

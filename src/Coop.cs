@@ -72,7 +72,7 @@ internal static class Coop
     }
     internal static void Deposit()
     {
-        if (messaging != null && manager.IsServer) Plugin.Notice(Transfers.Execute(Plugin.Local, Plugin.Request(0)));
+        if (messaging != null && manager.IsServer) Plugin.NoticeSummary(Transfers.Execute(Plugin.Local, Plugin.Request(0)));
         else if (GuestReady()) Send(NetworkManager.ServerClientId, Plugin.Request(++sequence));
     }
     internal static bool Has(Inventory bag, int id) => bag != null && (manager && manager.IsServer ? Plugin.Locks.Has(bag.GetId(), id) : remoteLocks.Contains(id));
@@ -133,7 +133,7 @@ internal static class Coop
         else if (sender == NetworkManager.ServerClientId)
         {
             if (packet.Kind == Kind.Ack) { hostVersion = packet.Text; Plugin.Log.LogInfo(Status); }
-            else if (hostVersion == Plugin.DisplayVersion && packet.Kind == Kind.Result) Plugin.Notice(packet.Text);
+            else if (hostVersion == Plugin.DisplayVersion && packet.Kind == Kind.Result) Plugin.NoticeSummary(packet.Text);
             else if (hostVersion == Plugin.DisplayVersion && packet.Kind == Kind.Locks)
             {
                 remoteLocks.Clear();

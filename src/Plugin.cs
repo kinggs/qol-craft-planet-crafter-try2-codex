@@ -81,6 +81,25 @@ public sealed class Plugin : BaseUnityPlugin
         Log.LogInfo(text);
         Managers.GetManager<DisplayersHandler>()?.GetInformationsDisplayer()?.AddInformation(3f, "QoL-Craft · " + text, DataConfig.UiInformationsType.InInventory);
     }
+    internal static void NoticeSummary(string summary)
+    {
+        Log.LogInfo(summary);
+        var hud = Managers.GetManager<DisplayersHandler>()?.GetInformationsDisplayer();
+        if (!hud) return;
+        string text = Outcome.HudText(summary);
+        int previousRows = hud.grid.transform.childCount;
+        hud.AddInformation(3f, text, DataConfig.UiInformationsType.InInventory);
+        // AddInformation appends a cloned row. Respect its actual width for wide
+        // glyphs and UI scales where even a short line can overflow.
+        if (hud.grid.transform.childCount <= previousRows) return;
+        var row = hud.grid.transform.GetChild(previousRows);
+        foreach (var label in row.GetComponentsInChildren<TMP_Text>(true))
+        {
+            if (label.text != text) continue;
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            label.overflowMode = TextOverflowModes.Ellipsis;
+        }
+    }
     void OnDestroy() { Coop.Stop(); harmony?.UnpatchSelf(); }
 }
 

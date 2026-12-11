@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text.RegularExpressions;
 
@@ -25,17 +26,34 @@ internal sealed class Outcome
 {
     public int Deposited, Restocked, Busy;
     public bool PackFull;
-    public HashSet<int> Destinations = new();
     public int Unmatched;
     public Dictionary<string, int> Full = new(), Low = new();
-    public override string ToString()
+    public string Summary(Func<string, string> groupName)
     {
-        string Counts(Dictionary<string, int> values) => string.Join(", ", values.Select(p => $"{p.Key} x{p.Value}"));
-        return $"Deposited {Deposited} into {Destinations.Count} containers, restocked {Restocked}" +
-            (Unmatched > 0 ? $" (no match: {Unmatched})" : "") +
-            (Full.Count > 0 ? $" (full: {Counts(Full)})" : "") +
-            (Low.Count > 0 ? $" (low stock: {Counts(Low)})" : "") +
-            (PackFull ? " (backpack full for restock)" : "") + (Busy > 0 ? $" (busy: {Busy})" : "");
+        var clauses = new List<string>();
+        if (Deposited > 0) clauses.Add($"Deposited {Deposited}");
+        foreach (var pair in Full)
+        {
+            var name = groupName(pair.Key);
+            if (string.IsNullOrWhiteSpace(name) || name == pair.Key && name.Any(char.IsDigit)) name = "item";
+            clauses.Add($"Full: {name} ×{pair.Value}");
+        }
+        if (Restocked > 0) clauses.Add($"Restocked {Restocked}");
+        foreach (var pair in Low) clauses.Add($"Low: {pair.Key} ×{pair.Value}");
+        if (PackFull) clauses.Add("Backpack full");
+        if (Busy > 0) clauses.Add($"Busy: {Busy}");
+        if (Unmatched > 0) clauses.Add($"No match: {Unmatched}");
+        return clauses.Count == 0 ? "Nothing to move" : string.Join(" · ", clauses);
+    }
+
+    public static string HudText(string summary)
+    {
+        const int limit = 36;
+        var elements = StringInfo.ParseCombiningCharacters(summary);
+        if (elements.Length <= limit) return summary;
+        string prefix = summary.Substring(0, elements[limit - 1]);
+        int separator = prefix.LastIndexOf(" · ", StringComparison.Ordinal);
+        return (separator > 0 ? prefix.Substring(0, separator) : prefix.TrimEnd()) + "…";
     }
 }
 internal static class Stock
@@ -70,7 +88,7 @@ internal static class Stock
         {
             var storage = matching[item.Group];
             var destination = storage.FirstOrDefault(b => b.Items.Count < b.Capacity && Move(pack, b, item));
-            if (destination != null) { result.Deposited++; result.Destinations.Add(destination.Id); }
+            if (destination != null) result.Deposited++;
             else if (!storage.Any()) result.Unmatched++;
             else if (storage.Any() && storage.All(b => b.Items.Count >= b.Capacity))
                 result.Full[item.Group] = result.Full.TryGetValue(item.Group, out int n) ? n + 1 : 1;

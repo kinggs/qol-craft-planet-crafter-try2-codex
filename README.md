@@ -13,4 +13,4 @@ Press **G** in the world, backpack, or container screen. QoL-Craft deposits extr
 
 Run `make verify-and-fix` while editing and `make verify` for Release verification and packaging. Use .NET SDK 10 and a local game install with BepInEx 5. The default reference path is the standard Linux Steam library. Override it with `GameDir="/path/to/The Planet Crafter" make verify` for another library. The NUnit suite (`make test`) runs independently of that installation.
 
-The coordinator can extract the single `dist/QoL-Craft-try2-codex-*.zip` into `BepInEx/plugins/`. The zip contains `QoL-Craft/QolCraft.dll`. The startup log, Options status and zip filename share a commit-count and short-SHA DisplayVersion. See [Testing](docs/Testing.md) for evidence and the pending live matrix.
+The coordinator can extract the candidate zip matching the intended DisplayVersion into `BepInEx/plugins/`. The zip contains `QoL-Craft/QolCraft.dll` and `QoL-Craft/version.txt` with the run label and stamped DisplayVersion. The startup log, Options status and zip filename share a commit-count and short-SHA DisplayVersion. See [Testing](docs/Testing.md) for evidence and the pending live matrix.
